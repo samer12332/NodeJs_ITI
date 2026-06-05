@@ -1,0 +1,32 @@
+[
+  {
+    "id": 2,
+    "title": "Updated using express-validator",
+    "content": "This is the second post content",
+    "author": "Ahmed"
+  },
+  {
+    "id": 3,
+    "title": "Updated Third Post",
+    "content": "This post has been updated",
+    "author": "test update"
+  },
+  {
+    "id": 4,
+    "title": "Test Post",
+    "content": "This is test post content",
+    "author": "Abear"
+  },
+  {
+    "id": 5,
+    "title": "New Post",
+    "content": "This is a valid post",
+    "author": "Samer"
+  },
+  {
+    "id": 6,
+    "title": "Express Validator Post",
+    "content": "This post was created after adding express-validator",
+    "author": "Samer"
+  }
+]
