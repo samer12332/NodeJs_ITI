@@ -1,50 +1,91 @@
-const userService = require("../services/usersService");
+const usersService = require("../services/usersService");
+const ApiError = require("../utils/ApiError");
 
-const createUser = async (req, res) => {
-    const newUser = await userService.createUser(req.body);
+async function createUser(req, res, next) {
+    try {
+        const user = req.body;
 
-    res.status(201).json({
-        message: "user created successfully",
-        data: newUser,
-    });
-};
+        const createdUser = await usersService.createUser(user);
 
-const readUsers = async (req, res) => {
-    const users = await userService.readUsers();
-    res.json({ message: "users fetched successfully", data: users });
-};
-
-const getUserById = async (req, res) => {
-    const user = await userService.getUserById(req.params.id);
-
-    if (!user) {
-        return res.status(404).json({
-            message: "user not found",
+        res.status(201).json({
+            message: "User created successfully",
+            data: createdUser,
         });
+    } catch (error) {
+        next(error);
     }
+}
 
-    res.json({ message: "user fetched successfully", data: user });
-};
+async function readUsers(req, res, next) {
+    try {
+        const users = await usersService.getUsers();
 
-const updateUser = async (req, res) => {
-    const updateUser = await userService.updateUser(req.params.id, req.body);
-    if (!updateUser) {
-        return res.status(404).json({
-            message: "user not found",
+        res.status(200).json({
+            message: "Users retrieved successfully",
+            data: users,
         });
+    } catch (error) {
+        next(error);
     }
-    res.json({ message: "user updated successfully", data: updateUser });
-};
+}
 
-const deleteUser = async (req, res) => {
-    const deleteUser = await userService.deleteUser(req.params.id);
-    if (!deleteUser) {
-        return res.status(404).json({
-            message: "user not found",
+async function getUserById(req, res, next) {
+    try {
+        const { id } = req.params;
+
+        const user = await usersService.getUserById(id);
+
+        if (!user) {
+            return next(new ApiError("User not found", 404));
+        }
+
+        res.status(200).json({
+            message: "User retrieved successfully",
+            data: user,
         });
+    } catch (error) {
+        next(error);
     }
-    res.json({ message: "user deleted successfully" });
-};
+}
+
+async function updateUser(req, res, next) {
+    try {
+        const { id } = req.params;
+        const updatedData = req.body;
+
+        const updatedUser = await usersService.updateUser(id, updatedData);
+
+        if (!updatedUser) {
+            return next(new ApiError("User not found", 404));
+        }
+
+        res.status(200).json({
+            message: "User updated successfully",
+            data: updatedUser,
+        });
+    } catch (error) {
+        next(error);
+    }
+}
+
+async function deleteUser(req, res, next) {
+    try {
+        const { id } = req.params;
+
+        const deletedUser = await usersService.deleteUser(id);
+
+        if (!deletedUser) {
+            return next(new ApiError("User not found", 404));
+        }
+
+        res.status(200).json({
+            message: "User deleted successfully",
+            data: deletedUser,
+        });
+    } catch (error) {
+        next(error);
+    }
+}
 
 module.exports = {
     createUser,

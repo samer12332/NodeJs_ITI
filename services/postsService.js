@@ -1,78 +1,34 @@
-const fs = require("fs/promises");
-const path = require("path");
+const Post = require("../models/Post");
 
-const postsPath = path.join(__dirname, "../posts.json");
-
-async function readPosts() {
-    const data = await fs.readFile(postsPath, "utf-8");
-    return JSON.parse(data);
-}
-
-async function writePosts(posts) {
-    await fs.writeFile(postsPath, JSON.stringify(posts, null, 2));
-}
-
-async function createPost(post) {
-    const posts = await readPosts();
-    const newId = posts.length
-        ? Math.max(...posts.map((post) => post.id)) + 1
-        : 1;
-    const newPost = {
-        id: newId,
-        ...post,
-    };
-    posts.push(newPost);
-    await writePosts(posts);
-
-    return newPost;
+async function createPost(postData) {
+    const post = await Post.create(postData);
+    return post;
 }
 
 async function getPosts() {
-    const posts = await readPosts();
+    const posts = await Post.find().populate("userId", "name email role");
     return posts;
 }
 
 async function getPostById(id) {
-    const posts = await readPosts();
-
-    const post = posts.find((post) => post.id === Number(id));
-
+    const post = await Post.findById(id).populate("userId", "name email role");
     return post;
 }
 
 async function updatePostById(id, updatedData) {
-    const posts = await readPosts();
+    const { userId, ...safeUpdatedData } = updatedData;
 
-    const postIndex = posts.findIndex((post) => post.id === Number(id));
+    const post = await Post.findByIdAndUpdate(id, safeUpdatedData, {
+        new: true,
+        runValidators: true,
+    }).populate("userId", "name email role");
 
-    if (postIndex === -1) {
-        return null;
-    }
-
-    posts[postIndex] = {
-        ...posts[postIndex],
-        ...updatedData,
-        id: posts[postIndex].id,
-    };
-    await writePosts(posts);
-
-    return posts[postIndex];
+    return post;
 }
 
 async function deletePostById(id) {
-    const posts = await readPosts();
-
-    const postIndex = posts.findIndex((post) => post.id === Number(id));
-
-    if (postIndex === -1) {
-        return null;
-    }
-
-    const deletedPost = posts.splice(postIndex, 1)[0];
-
-    await writePosts(posts);
-
-    return deletedPost;
+    const post = await Post.findByIdAndDelete(id);
+    return post;
 }
 
 module.exports = {

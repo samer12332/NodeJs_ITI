@@ -1,9 +1,14 @@
+require("dotenv").config();
+
 const express = require("express");
 const morgan = require("morgan");
 const cors = require("cors");
 
+const connectDB = require("./config/db");
+
 const usersRouter = require("./routes/usersRouter");
 const postsRouter = require("./routes/postsRouter");
+const globalErrorHandler = require("./middlewares/globalErrorHandler");
 
 const app = express();
 
@@ -12,19 +17,17 @@ app.use(express.json());
 app.use(cors());
 app.use(morgan("dev"));
 
+connectDB();
+
 // define routes
 app.use("/users", usersRouter);
 app.use("/posts", postsRouter);
 
 // global error middleware
-app.use((err, req, res, next) => {
-    const statusCode = err.statusCode || 500;
-    res.status(statusCode).json({
-        message: err.message || "Something went wrong",
-        status: err.status || "error",
-    });
-});
+app.use(globalErrorHandler);
 
-app.listen(3000, () => {
-    console.log("Server is running on http://localhost:3000");
+const PORT = process.env.PORT || 3000;
+
+app.listen(PORT, () => {
+    console.log(`Server is running on http://localhost:${PORT}`);
 });

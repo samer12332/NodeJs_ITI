@@ -1,17 +1,22 @@
-const { Router } = require("express");
+const express = require("express");
 
 const usersController = require("../controllers/usersController");
-const reqLogger = require("../middlewares/reqLogger");
+const {
+    validateCreateUser,
+    validateUpdateUser,
+    validateUserId,
+} = require("../middlewares/validateUser");
 
-const router = Router();
+const router = express.Router();
 
-// /users
-router.post("/", usersController.createUser);
+router.post("/", validateCreateUser, usersController.createUser);
+
 router.get("/", usersController.readUsers);
-router.get("/:id", usersController.getUserById);
-router.put("/:id", usersController.updateUser);
-router.delete("/:id", usersController.deleteUser);
 
+router.get("/:id", validateUserId, usersController.getUserById);
 
+router.put("/:id", validateUpdateUser, usersController.updateUser);
+
+router.delete("/:id", validateUserId, usersController.deleteUser);
 
 module.exports = router;

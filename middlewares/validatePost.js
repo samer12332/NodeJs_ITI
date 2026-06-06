@@ -1,13 +1,13 @@
-const { body, validationResult } = require("express-validator");
-const ApiError = require("../utils/ApiError");
+const { body, param, validationResult } = require("express-validator");
 
 function handleValidationErrors(req, res, next) {
     const errors = validationResult(req);
+
     if (!errors.isEmpty()) {
         const errorMessages = errors.array().map((error) => error.msg);
+
         return res.status(400).json({
             message: "Validation failed",
-            status: "fail",
             errors: errorMessages,
         });
     }
@@ -18,31 +18,39 @@ function handleValidationErrors(req, res, next) {
 const validateCreatePost = [
     body("title")
         .notEmpty()
-        .withMessage("Title is required")
+        .withMessage("title is required")
         .isString()
-        .withMessage("Title must be a string")
-        .trim(),
+        .withMessage("title must be a string")
+        .trim()
+        .isLength({ min: 3, max: 100 })
+        .withMessage("title must be between 3 and 100 characters"),
 
     body("content")
         .notEmpty()
-        .withMessage("Content is required")
+        .withMessage("content is required")
         .isString()
-        .withMessage("Content must be a string")
-        .trim(),
+        .withMessage("content must be a string")
+        .trim()
+        .isLength({ min: 10 })
+        .withMessage("content must be at least 10 characters"),
 
-    body("author")
+    body("userId")
         .notEmpty()
-        .withMessage("Author is required")
-        .isString()
-        .withMessage("Author must be a string")
-        .trim(),
+        .withMessage("userId is required")
+        .isMongoId()
+        .withMessage("userId must be a valid MongoDB ObjectId"),
 
     handleValidationErrors,
 ];
 
 const validateUpdatePost = [
+    param("id")
+        .isMongoId()
+        .withMessage("post id must be a valid MongoDB ObjectId"),
+
     body().custom((value) => {
-        const allowedFields = ["title", "content", "author"];
+        const allowedFields = ["title", "content"];
+
         const hasAtLeastOneAllowedField = allowedFields.some(
             (field) => value[field] !== undefined,
         );
@@ -59,20 +67,26 @@ const validateUpdatePost = [
     body("title")
         .optional()
         .isString()
-        .withMessage("Title must be a string")
-        .trim(),
+        .withMessage("title must be a string")
+        .trim()
+        .isLength({ min: 3, max: 100 })
+        .withMessage("title must be between 3 and 100 characters"),
 
     body("content")
         .optional()
         .isString()
-        .withMessage("Content must be a string")
-        .trim(),
+        .withMessage("content must be a string")
+        .trim()
+        .isLength({ min: 10 })
+        .withMessage("content must be at least 10 characters"),
 
-    body("author")
-        .optional()
-        .isString()
-        .withMessage("Author must be a string")
-        .trim(),
+    handleValidationErrors,
+];
+
+const validatePostId = [
+    param("id")
+        .isMongoId()
+        .withMessage("post id must be a valid MongoDB ObjectId"),
 
     handleValidationErrors,
 ];
@@ -80,4 +94,5 @@ const validateUpdatePost = [
 module.exports = {
     validateCreatePost,
     validateUpdatePost,
+    validatePostId,
 };

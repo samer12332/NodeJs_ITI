@@ -1,61 +1,38 @@
-const fs = require("fs").promises;
+const User = require("../models/User");
 
-const readUsers = async () => {
-    const data = await fs.readFile('./users.json', 'utf-8');
-    return JSON.parse(data);
-}
-
-const writeUsers = async (users) => {
-    await fs.writeFile('./users.json', JSON.stringify(users));
-}
-
-const createUser = async (user) => {
-    const users = await readUsers();
-    const newUser = {
-        id: users.length + 1,
-        ...user
-    }
-    users.push(newUser);
-    await writeUsers(users);
-    return newUser;
-}
-
-const getUserById = async (id) => {
-    const users = await readUsers();
-    const user = users.find(user => user.id === Number(id));
+async function createUser(userData) {
+    const user = await User.create(userData);
     return user;
 }
 
-const updateUser = async (id, user) => {
-    const users = await readUsers();
-    const userIndex = users.findIndex(user => user.id === Number(id));
-    if (userIndex === -1) {
-        return null;
-    }
-    users[userIndex] = {
-        ...users[userIndex],
-        ...user
-    }
-    await writeUsers(users);
-    return users[userIndex];
+async function getUsers() {
+    const users = await User.find();
+    return users;
 }
 
-const deleteUser = async (id) => {
-    const users = await readUsers();
-    const userIndex = users.findIndex(user => user.id === Number(id));
-    if (userIndex === -1) {
-        return null;
-    }
-    users.splice(userIndex, 1);
-    await writeUsers(users);
-    return true;
+async function getUserById(id) {
+    const user = await User.findById(id);
+    return user;
+}
+
+async function updateUser(id, updatedData) {
+    const user = await User.findByIdAndUpdate(id, updatedData, {
+        new: true,
+        runValidators: true,
+    });
+
+    return user;
+}
+
+async function deleteUser(id) {
+    const user = await User.findByIdAndDelete(id);
+    return user;
 }
 
 module.exports = {
-    readUsers,
-    writeUsers,
     createUser,
+    getUsers,
     getUserById,
     updateUser,
-    deleteUser
-}
+    deleteUser,
+};
