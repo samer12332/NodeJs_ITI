@@ -1,5 +1,71 @@
 const usersService = require("../services/usersService");
 const ApiError = require("../utils/ApiError");
+const User = require("../models/User");
+const generateToken = require("../utils/generateToken");
+
+async function signup(req, res, next) {
+    try {
+        const { name, username, email, password, passwordConfirm, role } =
+            req.body;
+
+        const user = await User.create({
+            name,
+            username,
+            email,
+            password,
+            role,
+        });
+
+        const token = await generateToken({
+            id: user._id,
+            role: user.role,
+        });
+
+        res.status(201).json({
+            message: "User signed up successfully",
+            token,
+            data: user,
+        });
+    } catch (error) {
+        next(error);
+    }
+}
+
+async function login(req, res, next) {
+    try {
+        const { email, password } = req.body;
+
+        const user = await User.findOne({ email }).select("+password");
+
+        if (!user) {
+            return next(new ApiError("Invalid email or password", 401));
+        }
+
+        const isPasswordCorrect = await user.comparePassword(
+            password,
+            user.password,
+        );
+
+        if (!isPasswordCorrect) {
+            return next(new ApiError("Invalid email or password", 401));
+        }
+
+        const token = await generateToken({
+            id: user._id,
+            role: user.role,
+        });
+
+        user.password = undefined;
+
+        res.status(200).json({
+            message: "User logged in successfully",
+            token,
+            data: user,
+        });
+    } catch (error) {
+        next(error);
+    }
+}
 
 async function createUser(req, res, next) {
     try {
@@ -88,6 +154,8 @@ async function deleteUser(req, res, next) {
 }
 
 module.exports = {
+    signup,
+    login,
     createUser,
     readUsers,
     getUserById,

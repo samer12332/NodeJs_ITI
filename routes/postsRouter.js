@@ -1,6 +1,8 @@
 const express = require("express");
 
 const postsController = require("../controllers/postsController");
+const auth = require("../middlewares/auth");
+
 const {
     validateCreatePost,
     validateUpdatePost,
@@ -8,6 +10,8 @@ const {
 } = require("../middlewares/validatePost");
 
 const router = express.Router();
+
+router.use(auth);
 
 router.post("/", validateCreatePost, postsController.createPost);
 

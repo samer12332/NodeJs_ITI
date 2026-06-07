@@ -15,7 +15,7 @@ function handleValidationErrors(req, res, next) {
     next();
 }
 
-const validateCreateUser = [
+const validateSignup = [
     body("name")
         .notEmpty()
         .withMessage("name is required")
@@ -49,10 +49,38 @@ const validateCreateUser = [
         .isLength({ min: 6 })
         .withMessage("password must be at least 6 characters"),
 
+    body("passwordConfirm")
+        .notEmpty()
+        .withMessage("passwordConfirm is required")
+        .custom((value, { req }) => {
+            if (value !== req.body.password) {
+                throw new Error("passwordConfirm must match password");
+            }
+
+            return true;
+        }),
+
     body("role")
         .optional()
         .isIn(["user", "admin"])
         .withMessage("role must be either user or admin"),
+
+    handleValidationErrors,
+];
+
+const validateLogin = [
+    body("email")
+        .notEmpty()
+        .withMessage("email is required")
+        .isEmail()
+        .withMessage("email must be valid")
+        .normalizeEmail(),
+
+    body("password")
+        .notEmpty()
+        .withMessage("password is required")
+        .isString()
+        .withMessage("password must be a string"),
 
     handleValidationErrors,
 ];
@@ -124,7 +152,8 @@ const validateUserId = [
 ];
 
 module.exports = {
-    validateCreateUser,
+    validateSignup,
+    validateLogin,
     validateUpdateUser,
     validateUserId,
 };

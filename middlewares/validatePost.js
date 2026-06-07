@@ -34,12 +34,6 @@ const validateCreatePost = [
         .isLength({ min: 10 })
         .withMessage("content must be at least 10 characters"),
 
-    body("userId")
-        .notEmpty()
-        .withMessage("userId is required")
-        .isMongoId()
-        .withMessage("userId must be a valid MongoDB ObjectId"),
-
     handleValidationErrors,
 ];
 

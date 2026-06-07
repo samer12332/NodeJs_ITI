@@ -3,7 +3,10 @@ const ApiError = require("../utils/ApiError");
 
 async function createPost(req, res, next) {
     try {
-        const post = req.body;
+        const post = {
+            ...req.body,
+            userId: req.user._id,
+        };
 
         const createdPost = await postsService.createPost(post);
 
@@ -20,9 +23,22 @@ async function getPosts(req, res, next) {
     try {
         const posts = await postsService.getPosts();
 
+        const postsWithOwnershipFlag = posts.map((post) => {
+            const postObject = post.toObject();
+
+            const postOwnerId = post.userId._id
+                ? post.userId._id.toString()
+                : post.userId.toString();
+
+            return {
+                ...postObject,
+                isMine: postOwnerId === req.user._id.toString(),
+            };
+        });
+
         res.status(200).json({
             message: "Posts retrieved successfully",
-            data: posts,
+            data: postsWithOwnershipFlag,
         });
     } catch (error) {
         next(error);
@@ -39,9 +55,18 @@ async function getPostById(req, res, next) {
             return next(new ApiError("Post not found", 404));
         }
 
+        const postObject = post.toObject();
+
+        const postOwnerId = post.userId._id
+            ? post.userId._id.toString()
+            : post.userId.toString();
+
         res.status(200).json({
             message: "Post retrieved successfully",
-            data: post,
+            data: {
+                ...postObject,
+                isMine: postOwnerId === req.user._id.toString(),
+            },
         });
     } catch (error) {
         next(error);
@@ -51,13 +76,24 @@ async function getPostById(req, res, next) {
 async function updatePostById(req, res, next) {
     try {
         const { id } = req.params;
-        const updatedData = req.body;
 
-        const updatedPost = await postsService.updatePostById(id, updatedData);
+        const post = await postsService.getPostById(id);
 
-        if (!updatedPost) {
+        if (!post) {
             return next(new ApiError("Post not found", 404));
         }
+
+        const postOwnerId = post.userId._id
+            ? post.userId._id.toString()
+            : post.userId.toString();
+
+        if (postOwnerId !== req.user._id.toString()) {
+            return next(
+                new ApiError("You can only update your own posts", 403),
+            );
+        }
+
+        const updatedPost = await postsService.updatePostById(id, req.body);
 
         res.status(200).json({
             message: "Post updated successfully",
@@ -72,11 +108,23 @@ async function deletePostById(req, res, next) {
     try {
         const { id } = req.params;
 
-        const deletedPost = await postsService.deletePostById(id);
+        const post = await postsService.getPostById(id);
 
-        if (!deletedPost) {
+        if (!post) {
             return next(new ApiError("Post not found", 404));
         }
+
+        const postOwnerId = post.userId._id
+            ? post.userId._id.toString()
+            : post.userId.toString();
+
+        if (postOwnerId !== req.user._id.toString()) {
+            return next(
+                new ApiError("You can only delete your own posts", 403),
+            );
+        }
+
+        const deletedPost = await postsService.deletePostById(id);
 
         res.status(200).json({
             message: "Post deleted successfully",

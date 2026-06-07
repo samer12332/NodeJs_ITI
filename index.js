@@ -3,6 +3,11 @@ require("dotenv").config();
 const express = require("express");
 const morgan = require("morgan");
 const cors = require("cors");
+const rateLimit = require("express-rate-limit");
+const helmet = require("helmet");
+const mongoSanitize = require("@exortek/express-mongo-sanitize");
+const { xss } = require("express-xss-sanitizer");
+const hpp = require("hpp");
 
 const connectDB = require("./config/db");
 
@@ -12,10 +17,25 @@ const globalErrorHandler = require("./middlewares/globalErrorHandler");
 
 const app = express();
 
-// app level middlewares
+app.use(helmet());
+
+const limiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 100,
+    message: {
+        message: "Too many requests from this IP, please try again later",
+    },
+});
+
+app.use(limiter);
+
 app.use(express.json());
 app.use(cors());
 app.use(morgan("dev"));
+
+app.use(mongoSanitize());
+app.use(xss());
+app.use(hpp());
 
 connectDB();
 

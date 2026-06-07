@@ -1,4 +1,5 @@
 const mongoose = require("mongoose");
+const bcrypt = require("bcrypt");
 
 const userSchema = new mongoose.Schema(
     {
@@ -32,6 +33,7 @@ const userSchema = new mongoose.Schema(
             type: String,
             required: [true, "Password is required"],
             minlength: [6, "Password must be at least 6 characters"],
+            select: false,
         },
 
         role: {
@@ -48,6 +50,21 @@ const userSchema = new mongoose.Schema(
     },
 );
 
-const User = mongoose.model("User", userSchema);
+userSchema.pre("save", async function () {
+    if (!this.isModified("password")) {
+        return;
+    }
+
+    this.password = await bcrypt.hash(this.password, 12);
+});
+
+userSchema.methods.comparePassword = async function (
+    candidatePassword,
+    userPassword,
+) {
+    return bcrypt.compare(candidatePassword, userPassword);
+};
+
+const User = mongoose.models.User || mongoose.model("User", userSchema);
 
 module.exports = User;

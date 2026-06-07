@@ -26,6 +26,18 @@ function globalErrorHandler(err, req, res, next) {
         message = `${duplicatedField} "${duplicatedValue}" already exists`;
     }
 
+    // JWT invalid token
+    if (err.name === "JsonWebTokenError") {
+        statusCode = 401;
+        message = "Invalid token. Please login again";
+    }
+
+    // JWT expired token
+    if (err.name === "TokenExpiredError") {
+        statusCode = 401;
+        message = "Your token has expired. Please login again";
+    }
+
     res.status(statusCode).json({
         message,
     });
