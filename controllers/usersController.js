@@ -2,6 +2,7 @@ const usersService = require("../services/usersService");
 const ApiError = require("../utils/ApiError");
 const User = require("../models/User");
 const generateToken = require("../utils/generateToken");
+const emailService = require("../services/emailService");
 
 async function signup(req, res, next) {
     try {
@@ -15,6 +16,13 @@ async function signup(req, res, next) {
             password,
             role,
         });
+
+        await emailService.sendEmail(
+            "welcome",
+            { name: user.name },
+            user.email,
+            "Welcome to Our Platform!",
+        );
 
         const token = await generateToken({
             id: user._id,

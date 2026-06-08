@@ -13,6 +13,8 @@ const connectDB = require("./config/db");
 
 const usersRouter = require("./routes/usersRouter");
 const postsRouter = require("./routes/postsRouter");
+const donationsRouter = require("./routes/donationsRouter");
+
 const globalErrorHandler = require("./middlewares/globalErrorHandler");
 
 const app = express();
@@ -42,6 +44,7 @@ connectDB();
 // define routes
 app.use("/users", usersRouter);
 app.use("/posts", postsRouter);
+app.use("/donations", donationsRouter);
 
 // global error middleware
 app.use(globalErrorHandler);
